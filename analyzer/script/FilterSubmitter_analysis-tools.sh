@@ -15,7 +15,7 @@ fi
 i=1
 while [ $i -le $JOB_NUM ]
 do
-    ./RunCFTPForCondor.sh $RUNNUM
+    ./RunCFTForCondor_analysis-tools.sh $RUNNUM
     RUNNUM=$(($RUNNUM+1))
     i=$(($i+1))
 done
