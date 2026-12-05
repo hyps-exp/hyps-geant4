@@ -261,6 +261,9 @@ void CFTPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
   case 44 :
     GeneratePPiFromLambdaDecay(anEvent);
     break;
+  case 45 :
+    GenerateGammaP_SigmaPlusK0(anEvent);
+    break;
   case 103 :
     GeneratePiMinus(anEvent);
     break;
@@ -10641,6 +10644,117 @@ void CFTPrimaryGeneratorAction::GeneratePPiFromLambdaDecay(G4Event* anEvent)
 
 }
 
+
+
+void CFTPrimaryGeneratorAction::GenerateGammaP_SigmaPlusK0(G4Event* anEvent)
+{
+  double mom[3];
+
+  G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
+
+  G4ParticleDefinition* gamma = particleTable->FindParticle("gamma");
+  G4ParticleDefinition* proton = particleTable->FindParticle("proton");
+  G4ParticleDefinition* sigma = particleTable->FindParticle("sigma+");
+  G4ParticleDefinition* kaon0  = particleTable->FindParticle("kaon0");
+
+  double beammom = RandFlat::shoot(1.5, 2.4);
+  //double beammom = RandFlat::shoot(2.25, 2.4);
+  double width = 0.0;
+
+  Kinema3Resonance Sigma;
+  int DistFlag=10; // E dep gamma p --> K0 Sigma+ (SAPHIR)
+  // int DistFlag=0; // Random K0 direction
+
+  Sigma = Kinema3Resonance(gamma->GetPDGMass()/GeV,
+			   proton->GetPDGMass()/GeV,
+			   0.0 ,
+			   sigma->GetPDGMass()/GeV,
+			   kaon0->GetPDGMass()/GeV,
+			   sigma->GetPDGMass()/GeV,
+			   width, beammom, 0.0, DistFlag);
+
+  /* K0 */
+  double Energy_k = Sigma.GetEnergy(5);
+  //double momentum_k = Sigma.GetMomentum(5);
+  Sigma.GetMomentum(5,mom);
+  G4ThreeVector momentumK(mom[1], mom[2], mom[0]);
+  double ThetaK = Sigma.GetTheta(5);
+  double PhiK = Sigma.GetPhi(5);
+  double ThetaKCM = 180.-Sigma.GetThetaCM(1);
+  double PhiKCM = Sigma.GetPhiCM(1);
+
+  // Sigma+
+  double E_sigma = Sigma.GetEnergy(4);
+  Sigma.GetMomentum(4,mom);
+  G4ThreeVector momentumSigma( mom[1], mom[2], mom[0]);
+
+  /* gamma beam */
+  double Energy_beam = sqrt(pow(gamma->GetPDGMass()/GeV, 2.0) + pow(beammom, 2.0));
+  G4ThreeVector momentumBeam(0., 0., -beammom);
+
+
+  // if (!(ThetaK>0.&&ThetaK<25.))
+  //   return;
+
+  G4double primary_vertex_x, primary_vertex_y, primary_vertex_z;
+  G4int primaryTgtType = -1;
+  // generate primary vertex position
+  // This is continued untill the vertex position is LH2
+  do {
+    //primary_vertex_x = (G4double)RandGauss::shoot(0., 5.)*mm;
+    primary_vertex_x = 0.*mm;
+    //primary_vertex_y = (G4double)RandGauss::shoot(0., 5.)*mm;
+    primary_vertex_y = 0.*mm;
+    primary_vertex_z = (G4double)RandFlat::shoot(-150., 150.)*mm;
+    primaryTgtType = getTargetFlag(G4ThreeVector(primary_vertex_x,
+						 primary_vertex_y,
+						 primary_vertex_z));
+  } while (primaryTgtType != 0 && primaryTgtType != 1);
+  /*
+  primary_vertex_x = (G4double)RandGauss::shoot(-5., 5.)*mm;
+  primary_vertex_y = (G4double)RandGauss::shoot(5., 5.)*mm;
+  primary_vertex_z = (G4double)RandFlat::shoot(-150., 100.)*mm;
+  */
+  G4ThreeVector localVertexPos(primary_vertex_x, primary_vertex_y, primary_vertex_z);
+  //Rotate to global coordinate
+  const DCGeomMan & geomMan=DCGeomMan::GetInstance();
+  G4int TgtId = geomMan.GetDetectorId("Target");
+  G4ThreeVector globalVertexPos = geomMan.Local2GlobalPos(TgtId, localVertexPos);
+
+  particleGun->SetParticleDefinition(kaon0);
+  G4ThreeVector gloMomK = geomMan.Local2GlobalDir(TgtId, momentumK);
+  particleGun->SetParticleMomentumDirection(gloMomK);
+  particleGun->SetParticleEnergy((Energy_k - kaon0->GetPDGMass()/GeV)*GeV);
+  particleGun->SetParticlePosition(globalVertexPos);
+  particleGun->GeneratePrimaryVertex(anEvent);
+
+  particleGun->SetParticleDefinition(sigma);
+  G4ThreeVector gloMomSigma = geomMan.Local2GlobalDir(TgtId, momentumSigma);
+  particleGun->SetParticleMomentumDirection(gloMomSigma);
+  particleGun->SetParticleEnergy((E_sigma - sigma->GetPDGMass()/GeV)*GeV);
+  particleGun->SetParticlePosition(globalVertexPos);
+  particleGun->GeneratePrimaryVertex(anEvent);
+
+  /* beam */
+  particleGun->SetParticleDefinition(gamma);
+  G4ThreeVector gloMomBeam = geomMan.Local2GlobalDir(TgtId, momentumBeam);
+  particleGun->SetParticleMomentumDirection(gloMomBeam);
+  particleGun->SetParticleEnergy((Energy_beam - gamma->GetPDGMass()/GeV)*GeV);
+  particleGun->SetParticlePosition(globalVertexPos);
+  particleGun->GeneratePrimaryVertex(anEvent);
+
+  anaMan_->SetPrimaryVertex(localVertexPos);
+  // anaMan_->SetHypBeamMomentum(momentumSigma);
+  //anaMan_->SetScatMesonMomentum(momentumK);
+  anaMan_->SetHypBeamMomentum(geomMan.Local2GlobalDir(TgtId, momentumSigma));
+  anaMan_->SetScatMesonMomentum(geomMan.Local2GlobalDir(TgtId, momentumK));
+  anaMan_->SetThetaMeson(ThetaK);
+  anaMan_->SetPhiMeson(PhiK);
+  anaMan_->SetThetaMesonCM(ThetaKCM);
+  anaMan_->SetPhiMesonCM(PhiKCM);
+  anaMan_->SetBeamMomentum(beammom);
+
+}
 
 
 void CFTPrimaryGeneratorAction::calcThetaPhi(G4ThreeVector vec, double *theta, double *phi)

@@ -25,13 +25,13 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   double theta1, theta2; /* tmpolary; theta1 represents 1st kinematics of
 			  m1,m2,m_res, and m5.
 			 theta2 represents 2nd kinematics of m_res, m3, and m4*/
-  double phi3;         /* 2¤Ä¤á¤Î±¿Æ°³Ø¤Ç¤Îphi(CM system)*/
-  double theta5,phi5;  /* Íð¿ô¤ò¤Õ¤Ã¤¿¤â¤Î¡£log note p.43¤ÎºÂÉ¸·Ï */
-  double theta_res;  /* Íð¿ô¤ò¤Õ¤Ã¤¿¤â¤Î¡£log note p.43¤ÎºÂÉ¸·Ï */
-  double Theta3,Phi3;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta4,Phi4;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta5,Phi5;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta_res,Phi_res;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
+  double phi3;         /* 2ï¿½Ä¤ï¿½Î±ï¿½Æ°ï¿½Ø¤Ç¤ï¿½phi(CM system)*/
+  double theta5,phi5;  /* ï¿½ï¿½ï¿½ï¿½ï¿½Õ¤Ã¤ï¿½ï¿½ï¿½Î¡ï¿½log note p.43ï¿½Îºï¿½É¸ï¿½ï¿½ */
+  double theta_res;  /* ï¿½ï¿½ï¿½ï¿½ï¿½Õ¤Ã¤ï¿½ï¿½ï¿½Î¡ï¿½log note p.43ï¿½Îºï¿½É¸ï¿½ï¿½ */
+  double Theta3,Phi3;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta4,Phi4;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta5,Phi5;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta_res,Phi_res;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
   double theta;
 
   kin3.M_1 = m1;
@@ -124,6 +124,35 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
 
     theta = RandAngularDistributionGammaP_KLambda(index);
     kin1.SetThetaCM(180.-theta);
+  } else if (DistFlag==10) {
+    int index = 0;
+    if (p1 <= 1.150)
+      index = 0;
+    else if (p1 <= 1.250)
+      index = 1;
+    else if (p1 <= 1.350)
+      index = 2;
+    else if (p1 <= 1.450)
+      index = 3;
+    else if (p1 <= 1.550)
+      index = 4;
+    else if (p1 <= 1.650)
+      index = 5;
+    else if (p1 <= 1.750)
+      index = 6;
+    else if (p1 <= 1.850)
+      index = 7;
+    else if (p1 <= 2.050)
+      index = 8;
+    else if (p1 <= 2.250)
+      index = 9;
+    else if (p1 <= 2.450)
+      index = 10;
+    else
+      index = 11;
+
+    theta = RandAngularDistributionGammaP_K0SigmaPlus(index);
+    kin1.SetThetaCM(180.-theta);
   } else if (DistFlag>=100 && DistFlag<=129) {
     theta = (double)RandAngularDistributionPn(DistFlag-100);
     kin1.SetThetaCM(theta);
@@ -180,8 +209,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   kin3.phi5 = Phi5;
 
   /* calculate m3,m4 */
-  /* ¤â¤·M_res¤Èm4¤¬Åù¤·¤¯¡¢m3¤¬0¤Ê¤é¤Ð
-     resonance¤ÎÃÍ¤ò¤½¤Î¤Þ¤Þm4¤Ë¤ï¤¿¤¹¡£*/
+  /* ï¿½â¤·M_resï¿½ï¿½m4ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½m3ï¿½ï¿½0ï¿½Ê¤ï¿½ï¿½
+     resonanceï¿½ï¿½ï¿½Í¤ò¤½¤Î¤Þ¤ï¿½m4ï¿½Ë¤ï¤¿ï¿½ï¿½ï¿½ï¿½*/
   if (kin3.M_res == m4 && m3 == 0.0) {
     kin3.E_3_lab = 0.0;
     kin3.p_3_lab = 0.0;
@@ -276,13 +305,13 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   double theta1, theta2; /* tmpolary; theta1 represents 1st kinematics of
 			  m1,m2,m_res, and m5.
 			 theta2 represents 2nd kinematics of m_res, m3, and m4*/
-  double phi3;         /* 2¤Ä¤á¤Î±¿Æ°³Ø¤Ç¤Îphi(CM system)*/
-  double theta5,phi5;  /* Íð¿ô¤ò¤Õ¤Ã¤¿¤â¤Î¡£log note p.43¤ÎºÂÉ¸·Ï */
-  double theta_res;  /* Íð¿ô¤ò¤Õ¤Ã¤¿¤â¤Î¡£log note p.43¤ÎºÂÉ¸·Ï */
-  double Theta3,Phi3;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta4,Phi4;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta5,Phi5;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
-  double Theta_res,Phi_res;  /* ºÂÉ¸·Ï¤ò¤«¤¨¤ÆTheta,Phi¤ò¤¢¤é¤ï¤·¤¿¤â¤Î */
+  double phi3;         /* 2ï¿½Ä¤ï¿½Î±ï¿½Æ°ï¿½Ø¤Ç¤ï¿½phi(CM system)*/
+  double theta5,phi5;  /* ï¿½ï¿½ï¿½ï¿½ï¿½Õ¤Ã¤ï¿½ï¿½ï¿½Î¡ï¿½log note p.43ï¿½Îºï¿½É¸ï¿½ï¿½ */
+  double theta_res;  /* ï¿½ï¿½ï¿½ï¿½ï¿½Õ¤Ã¤ï¿½ï¿½ï¿½Î¡ï¿½log note p.43ï¿½Îºï¿½É¸ï¿½ï¿½ */
+  double Theta3,Phi3;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta4,Phi4;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta5,Phi5;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  double Theta_res,Phi_res;  /* ï¿½ï¿½É¸ï¿½Ï¤ò¤«¤ï¿½ï¿½ï¿½Theta,Phiï¿½ò¤¢¤ï¿½ï¤·ï¿½ï¿½ï¿½ï¿½ï¿½ */
   double theta;
   int n_try=0;
 
@@ -347,8 +376,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   kin3.phi5 = Phi5;
 
   /* calculate m3,m4 */
-  /* ¤â¤·M_res¤Èm4¤¬Åù¤·¤¯¡¢m3¤¬0¤Ê¤é¤Ð
-     resonance¤ÎÃÍ¤ò¤½¤Î¤Þ¤Þm4¤Ë¤ï¤¿¤¹¡£*/
+  /* ï¿½â¤·M_resï¿½ï¿½m4ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½m3ï¿½ï¿½0ï¿½Ê¤ï¿½ï¿½
+     resonanceï¿½ï¿½ï¿½Í¤ò¤½¤Î¤Þ¤ï¿½m4ï¿½Ë¤ï¤¿ï¿½ï¿½ï¿½ï¿½*/
   if (kin3.M_res == m4 && m3 == 0.0) {
     kin3.E_3_lab = 0.0;
     kin3.p_3_lab = 0.0;
@@ -379,9 +408,9 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     kin3.Phi2     = phi3;
 
     /* m3 */
-    /* ¤Þ¤ºresonance¤Î¿Ê¹ÔÊý¸þ¤òx¼´¤Ë¼è¤Ã¤¿·Ï¤Ç¹Í¤¨¤ë */
+    /* ï¿½Þ¤ï¿½resonanceï¿½Î¿Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½xï¿½ï¿½ï¿½Ë¼ï¿½Ã¤ï¿½ï¿½Ï¤Ç¹Í¤ï¿½ï¿½ï¿½ */
     theta2 = kin2.GetThetaLab();
-    /* ¤½¤Î·Ï¤Ç(Mon, 0, 0)¤òz¼´¤Ëtheta2ÅÙ²óÅ¾¡¢x¼´¤Ëphi3ÅÙ²óÅ¾¤¹¤ë */
+    /* ï¿½ï¿½ï¿½Î·Ï¤ï¿½(Mon, 0, 0)ï¿½ï¿½zï¿½ï¿½ï¿½ï¿½theta2ï¿½Ù²ï¿½Å¾ï¿½ï¿½xï¿½ï¿½ï¿½ï¿½phi3ï¿½Ù²ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ */
     Mom = kin2.GetMomentumLab(3);
     mom[XCOORD] = Mom;
     mom[YCOORD] = 0.0;
@@ -390,10 +419,10 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     rotVector(ZCOORD, theta2, mom);
     rotVector(XCOORD, phi3, mom);
 
-    /* ¼¡¤Ëresonance¤Î¿Ê¹ÔÊý¸þ¤¬¼ÂºÝ¤ÎºÂÉ¸¤Ë¤Ê¤ë¤è¤¦¤Ë²óÅ¾¤µ¤»¤ë */
+    /* ï¿½ï¿½ï¿½ï¿½resonanceï¿½Î¿Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÂºÝ¤Îºï¿½É¸ï¿½Ë¤Ê¤ï¿½è¤¦ï¿½Ë²ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
     theta1 = Theta_res;
     phi5 = Phi_res;
-    /* z¼´¤Ëtheta1, x¼´¤Ëphi5²óÅ¾¤µ¤»¤ì¤ÐÎÉ¤¤ */
+    /* zï¿½ï¿½ï¿½ï¿½theta1, xï¿½ï¿½ï¿½ï¿½phi5ï¿½ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¤ï¿½ */
     rotVector(ZCOORD, theta1, mom);
     rotVector(XCOORD, phi5, mom);
 
@@ -410,8 +439,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     /* m4 */
     theta1 = Theta_res;
     theta2 = -kin2.GetPhiLab();
-    /* ¤Þ¤ºresonance¤Î¿Ê¹ÔÊý¸þ¤òx¼´¤Ë¼è¤Ã¤¿·Ï¤Ç¹Í¤¨¤ë */
-    /* ¤½¤Î·Ï¤Ç(Mon, 0, 0)¤òz¼´¤Ëtheta2(-phi)ÅÙ²óÅ¾¡¢x¼´¤Ëphi3ÅÙ²óÅ¾¤¹¤ë */
+    /* ï¿½Þ¤ï¿½resonanceï¿½Î¿Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½xï¿½ï¿½ï¿½Ë¼ï¿½Ã¤ï¿½ï¿½Ï¤Ç¹Í¤ï¿½ï¿½ï¿½ */
+    /* ï¿½ï¿½ï¿½Î·Ï¤ï¿½(Mon, 0, 0)ï¿½ï¿½zï¿½ï¿½ï¿½ï¿½theta2(-phi)ï¿½Ù²ï¿½Å¾ï¿½ï¿½xï¿½ï¿½ï¿½ï¿½phi3ï¿½Ù²ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ */
     Mom = kin2.GetMomentumLab(4);
     mom[XCOORD] = Mom;
     mom[YCOORD] = 0.0;
@@ -420,10 +449,10 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     rotVector(ZCOORD, theta2, mom);
     rotVector(XCOORD, phi3, mom);
 
-    /* ¼¡¤Ëresonance¤Î¿Ê¹ÔÊý¸þ¤¬¼ÂºÝ¤ÎºÂÉ¸¤Ë¤Ê¤ë¤è¤¦¤Ë²óÅ¾¤µ¤»¤ë */
+    /* ï¿½ï¿½ï¿½ï¿½resonanceï¿½Î¿Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÂºÝ¤Îºï¿½É¸ï¿½Ë¤Ê¤ï¿½è¤¦ï¿½Ë²ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
     theta1 = Theta_res;
     phi5 = Phi_res;
-    /* z¼´¤Ëtheta1, x¼´¤Ëphi5²óÅ¾¤µ¤»¤ì¤ÐÎÉ¤¤ */
+    /* zï¿½ï¿½ï¿½ï¿½theta1, xï¿½ï¿½ï¿½ï¿½phi5ï¿½ï¿½Å¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¤ï¿½ */
     rotVector(ZCOORD, theta1, mom);
     rotVector(XCOORD, phi5, mom);
 
@@ -1089,6 +1118,53 @@ double Kinema3Resonance::RandAngularDistributionGammaP_KLambda(int index)
 
   double theta = acos(x)*180./PI;
   //printf("cost = %f, theta = %f\n", x, theta);
+
+  return theta;
+}
+
+double Kinema3Resonance::RandAngularDistributionGammaP_K0SigmaPlus(int index)
+{
+  int success=0;
+
+  // Fitted to SAPHIR differential cross sections:
+  // R. Lawall et al., Eur. Phys. J. A 24, 275 (2005) [arXiv:nucl-ex/0504014], Table 2
+  double A[12][4]={
+		 {  0.121043, -0.003747,  0.081932, -0.013426 }, // Eg = 1.050 - 1.150 GeV
+		 {  0.189268, -0.016372,  0.050200,  0.042265 }, // Eg = 1.150 - 1.250 GeV
+		 {  0.208914,  0.012645,  0.048122,  0.051528 }, // Eg = 1.250 - 1.350 GeV
+		 {  0.210380,  0.062859, -0.066581,  0.031348 }, // Eg = 1.350 - 1.450 GeV
+		 {  0.205075,  0.084621, -0.026458,  0.011289 }, // Eg = 1.450 - 1.550 GeV
+		 {  0.174233,  0.163000, -0.072221,  0.056517 }, // Eg = 1.550 - 1.650 GeV
+		 {  0.174285,  0.093916,  0.013921,  0.036900 }, // Eg = 1.650 - 1.750 GeV
+		 {  0.159590,  0.071740, -0.040321, -0.023291 }, // Eg = 1.750 - 1.850 GeV
+		 {  0.120401,  0.032393, -0.010863, -0.093922 }, // Eg = 1.850 - 2.050 GeV
+		 {  0.103582,  0.061328,  0.001874, -0.058186 }, // Eg = 2.050 - 2.250 GeV
+		 {  0.078192,  0.018897, -0.009994, -0.022605 }, // Eg = 2.250 - 2.450 GeV
+		 {  0.065867, -0.003442,  0.009938, -0.051800 }  // Eg = 2.450 - 2.600 GeV
+  };
+
+  double max_val[12]={
+		 0.05573, 0.08098, 0.11865, 0.06866, 0.08667, 0.11889,
+		 0.11704, 0.05105, 0.03697, 0.02997, 0.01123, 0.01975
+  };
+
+  double x = -999.;
+  do {
+    x = (double)RandFlat::shoot(-1, 1);
+
+    double P0 = 1.;
+    double P1 = x;
+    double P2 = 1./2.*(3*x*x-1);
+    double P3 = 1./2.*(5*x*x*x-3*x);
+
+    double amp = A[index][0]*P0 + A[index][1]*P1 + A[index][2]*P2 + A[index][3]*P3;
+    double fx = amp*amp;
+
+    if (fx >= max_val[index]*(double)RandFlat::shoot())
+      success = 1;
+  } while (success==0);
+
+  double theta = acos(x)*180./PI;
 
   return theta;
 }

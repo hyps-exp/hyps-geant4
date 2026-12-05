@@ -81,6 +81,7 @@ public:
   double RandAngularDistributionPiPlusP_Elastic_1_45();
   double RandAngularDistributionPiMinusP_K0Lambda_1_05();
   double RandAngularDistributionGammaP_KLambda(int index);
+  double RandAngularDistributionGammaP_K0SigmaPlus(int index);
   double AngularDistFunctionPd(double x);
   double RandAngularDistributionPd();
   double AngularDistFunctionPn(double x, int flag);

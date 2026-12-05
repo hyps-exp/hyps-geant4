@@ -117,6 +117,7 @@ class CFTPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   void EfficiencyStudyForLambda(G4Event* anEvent);
   void GenerateSigmaBeam();
   void GeneratePPiFromLambdaDecay(G4Event* anEvent);
+  void GenerateGammaP_SigmaPlusK0(G4Event* anEvent);
   void calcThetaPhi(G4ThreeVector vec, double *theta, double *phi);
   int  getTargetFlag(G4ThreeVector pos);
   G4bool decayCheck(G4double ctau, G4double momentum, G4double mass, G4double dx);
