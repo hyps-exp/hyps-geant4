@@ -25,13 +25,13 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   double theta1, theta2; /* tmpolary; theta1 represents 1st kinematics of
 			  m1,m2,m_res, and m5.
 			 theta2 represents 2nd kinematics of m_res, m3, and m4*/
-  double phi3;         /* 2�Ĥ�α�ư�ؤǤ�phi(CM system)*/
-  double theta5,phi5;  /* �����դä���Ρ�log note p.43�κ�ɸ�� */
-  double theta_res;  /* �����դä���Ρ�log note p.43�κ�ɸ�� */
-  double Theta3,Phi3;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta4,Phi4;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta5,Phi5;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta_res,Phi_res;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
+  double phi3;               /* phi in the 2nd kinematics (CM system) */
+  double theta5,phi5;        /* randomly generated; coordinate system of log note p.43 */
+  double theta_res;          /* randomly generated; coordinate system of log note p.43 */
+  double Theta3,Phi3;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta4,Phi4;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta5,Phi5;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta_res,Phi_res;  /* Theta, Phi expressed after changing the coordinate system */
   double theta;
 
   kin3.M_1 = m1;
@@ -209,8 +209,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   kin3.phi5 = Phi5;
 
   /* calculate m3,m4 */
-  /* �⤷M_res��m4����������m3��0�ʤ��
-     resonance���ͤ򤽤Τޤ�m4�ˤ錄����*/
+  /* If M_res equals m4 and m3 is 0,
+     pass the resonance values directly to m4. */
   if (kin3.M_res == m4 && m3 == 0.0) {
     kin3.E_3_lab = 0.0;
     kin3.p_3_lab = 0.0;
@@ -305,13 +305,13 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   double theta1, theta2; /* tmpolary; theta1 represents 1st kinematics of
 			  m1,m2,m_res, and m5.
 			 theta2 represents 2nd kinematics of m_res, m3, and m4*/
-  double phi3;         /* 2�Ĥ�α�ư�ؤǤ�phi(CM system)*/
-  double theta5,phi5;  /* �����դä���Ρ�log note p.43�κ�ɸ�� */
-  double theta_res;  /* �����դä���Ρ�log note p.43�κ�ɸ�� */
-  double Theta3,Phi3;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta4,Phi4;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta5,Phi5;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
-  double Theta_res,Phi_res;  /* ��ɸ�Ϥ򤫤���Theta,Phi�򤢤�路����� */
+  double phi3;               /* phi in the 2nd kinematics (CM system) */
+  double theta5,phi5;        /* randomly generated; coordinate system of log note p.43 */
+  double theta_res;          /* randomly generated; coordinate system of log note p.43 */
+  double Theta3,Phi3;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta4,Phi4;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta5,Phi5;        /* Theta, Phi expressed after changing the coordinate system */
+  double Theta_res,Phi_res;  /* Theta, Phi expressed after changing the coordinate system */
   double theta;
   int n_try=0;
 
@@ -376,8 +376,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
   kin3.phi5 = Phi5;
 
   /* calculate m3,m4 */
-  /* �⤷M_res��m4����������m3��0�ʤ��
-     resonance���ͤ򤽤Τޤ�m4�ˤ錄����*/
+  /* If M_res equals m4 and m3 is 0,
+     pass the resonance values directly to m4. */
   if (kin3.M_res == m4 && m3 == 0.0) {
     kin3.E_3_lab = 0.0;
     kin3.p_3_lab = 0.0;
@@ -408,9 +408,9 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     kin3.Phi2     = phi3;
 
     /* m3 */
-    /* �ޤ�resonance�οʹ�������x���˼�ä��Ϥǹͤ��� */
+    /* First, consider the frame where the resonance direction is taken as the x-axis */
     theta2 = kin2.GetThetaLab();
-    /* ���ηϤ�(Mon, 0, 0)��z����theta2�ٲ�ž��x����phi3�ٲ�ž���� */
+    /* In this frame, rotate (Mom, 0, 0) by theta2 deg around the z-axis and by phi3 deg around the x-axis */
     Mom = kin2.GetMomentumLab(3);
     mom[XCOORD] = Mom;
     mom[YCOORD] = 0.0;
@@ -419,10 +419,10 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     rotVector(ZCOORD, theta2, mom);
     rotVector(XCOORD, phi3, mom);
 
-    /* ����resonance�οʹ��������ºݤκ�ɸ�ˤʤ�褦�˲�ž������ */
+    /* Next, rotate so that the resonance direction matches the actual coordinates */
     theta1 = Theta_res;
     phi5 = Phi_res;
-    /* z����theta1, x����phi5��ž��������ɤ� */
+    /* Rotate by theta1 around the z-axis and by phi5 around the x-axis */
     rotVector(ZCOORD, theta1, mom);
     rotVector(XCOORD, phi5, mom);
 
@@ -439,8 +439,8 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     /* m4 */
     theta1 = Theta_res;
     theta2 = -kin2.GetPhiLab();
-    /* �ޤ�resonance�οʹ�������x���˼�ä��Ϥǹͤ��� */
-    /* ���ηϤ�(Mon, 0, 0)��z����theta2(-phi)�ٲ�ž��x����phi3�ٲ�ž���� */
+    /* First, consider the frame where the resonance direction is taken as the x-axis */
+    /* In this frame, rotate (Mom, 0, 0) by theta2 (-phi) deg around the z-axis and by phi3 deg around the x-axis */
     Mom = kin2.GetMomentumLab(4);
     mom[XCOORD] = Mom;
     mom[YCOORD] = 0.0;
@@ -449,10 +449,10 @@ Kinema3Resonance::Kinema3Resonance(double m1, double m2, double m3, double m4, d
     rotVector(ZCOORD, theta2, mom);
     rotVector(XCOORD, phi3, mom);
 
-    /* ����resonance�οʹ��������ºݤκ�ɸ�ˤʤ�褦�˲�ž������ */
+    /* Next, rotate so that the resonance direction matches the actual coordinates */
     theta1 = Theta_res;
     phi5 = Phi_res;
-    /* z����theta1, x����phi5��ž��������ɤ� */
+    /* Rotate by theta1 around the z-axis and by phi5 around the x-axis */
     rotVector(ZCOORD, theta1, mom);
     rotVector(XCOORD, phi5, mom);
 
